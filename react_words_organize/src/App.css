@@ -1,0 +1,17 @@
+.container {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 100vh;
+}
+
+.left-menu {
+  width: 200px;
+  height: 100vh;
+  background-color: #f0f0f0;
+  padding-top: 12px;
+}
+
+.content {
+  padding: 20px;
+}
