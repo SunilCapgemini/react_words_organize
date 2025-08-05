@@ -74,12 +74,38 @@ const XPosAttentionDemo = () => {
       applyXPos(pos, headDim, thetaBase, xposAlpha, vec)
     );
 
+    const softmax = (arr) => {
+      const max = Math.max(...arr); // for numerical stability
+      const exps = arr.map((x) => Math.exp(x - max));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      return exps.map((x) => x / sum);
+    };
+
     const scores = xposQ.map((qVec, i) =>
       xposK.map((kVec, j) => {
-        const dot = qVec.reduce((sum, val, idx) => sum + val * kVec[idx], 0);
-        return (dot / headDim).toFixed(2);
+        if (j > i) return '0.00'; // suppress future tokens
+        return qVec.reduce((sum, val, idx) => sum + val * kVec[idx], 0) / headDim;
       })
+    ).map((row) => softmax(row));
+
+
+    // const scores = xposQ.map((qVec, i) =>
+    //   xposK.map((kVec, j) => {
+    //     if (j > i) return '0.00';
+    //     const dot = qVec.reduce((sum, val, idx) => sum + val * kVec[idx], 0);
+    //     return (dot / headDim).toFixed(2);
+    //   })
+    // );
+
+    const attentionOutput = scores.map((row, i) =>
+      row.reduce((acc, score, j) => {
+        const weight = parseFloat(score);
+        const valueVec = projectedV[j];
+        const weightedVec = valueVec.map((v) => v * weight);
+        return acc.map((sum, idx) => sum + weightedVec[idx]);
+      }, Array(projectedV[0].length).fill(0))
     );
+
 
     setDataLog({
       text,
@@ -91,6 +117,8 @@ const XPosAttentionDemo = () => {
       projectedQ,
       projectedK,
       scores,
+      projectedV,
+      attentionOutput,
     });
   }, [text, embeddingDim, numHeads, thetaBase, xposAlpha]);
 
@@ -162,6 +190,27 @@ const XPosAttentionDemo = () => {
                 >
                   {val}
                 </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <br />
+      <table border={1} cellPadding={4}>
+        <thead>
+          <tr>
+            <td>Token</td>
+            {dataLog.projectedV && dataLog.projectedV[0].map((_, i) => (
+              <td key={`v-head-${i}`}>Dim {i}</td>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {tokens.map((word, i) => (
+            <tr key={`v-row-${i}`}>
+              <td>{word}</td>
+              {dataLog.projectedV && dataLog.projectedV[i].map((val, j) => (
+                <td key={`v-cell-${i}-${j}`}>{val.toFixed(2)}</td>
               ))}
             </tr>
           ))}

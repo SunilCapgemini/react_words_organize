@@ -41,7 +41,7 @@ const RelativePositionEmbedding = () => {
             {text.split(' ').map((word, pos) => <td key={`header-${pos}`}>{word} {pos}</td>)}
           </tr>
 
-          {text.split(' ').map((xword, xpos) => <tr>
+          {text.split(' ').map((xword, xpos) => <tr key={'dim' + xpos}>
             <td style={{ display: 'flex', justifyContent: 'space-around' }}><div>{xword}</div><div>
               {xpos}</div> </td>
             {text.split(' ').map((yword, ypos) =>

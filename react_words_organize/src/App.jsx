@@ -3,8 +3,10 @@ import RelativePositionEmbedding from './components/RelativePositionEmbedding'
 import RotaryPositionEmbedding from './components/RotaryPositionEmbedding'
 import RotaryPositionEmbeddingMultiHead from './components/RotaryPositionEmbeddingMultiHead'
 import RotaryPositionEmbeddingXPos from './components/RotaryPositionEmbeddingXPos'
-import './App.css'
 import XPosAttentionDemo from './components/XPosAttentionDemo'
+import RelativeAttentionDemo from './components/RelativeAttentionDemo'
+import './App.css'
+import RoPEDemo from './components/RoPEDemo'
 
 const App = () => {
   const [buttonClicked, setButtonClicked] = useState('')
@@ -16,6 +18,8 @@ const App = () => {
         <button onClick={() => setButtonClicked('rotary-position-embedding-multi-head')}>Rotary Position Multi Head Embedding</button>
         <button onClick={() => setButtonClicked('rotary-position-embedding-xpos')}>Rotary Position XPos Embedding</button>
         <button onClick={() => setButtonClicked('xpos-attention-demo')}>XPos Attention Demo</button>
+        <button onClick={() => setButtonClicked('relative-attention-demo')}>Relative Attention Demo</button>
+        <button onClick={() => setButtonClicked('rope-demo')}>RoPE Demo</button>
       </div>
       <div className='content'>
         {((routeConfig) => {
@@ -53,6 +57,18 @@ const App = () => {
           component: <>
             <h1>XPos Attention Demo</h1>
             <XPosAttentionDemo />
+          </>
+        },{
+          buttonClicked: 'relative-attention-demo',
+          component: <>
+            <h1>Relative Attention Demo</h1>
+            <RelativeAttentionDemo />
+            </>
+        },{
+          buttonClicked: 'rope-demo',
+          component: <>
+            <h1>RoPE Demo</h1>
+            <RoPEDemo />
           </>
         }])}
       </div>
